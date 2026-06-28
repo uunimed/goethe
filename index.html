@@ -1,2 +1,609 @@
-<doctype!>
-  Alex - Coming soon! <bold>2026</bold>
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hören Übungsblatt</title>
+    <style>
+        @keyframes bgMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(-45deg, #f8fafc, #e2e8f0, #cbd5e1, #f1f5f9);
+            background-size: 400% 400%;
+            animation: bgMove 15s ease infinite;
+            color: #334155;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* --- მართვის ღილაკები --- */
+        .controls {
+            display: flex; gap: 15px; margin-bottom: 20px; width: 100%;
+            max-width: 1150px; justify-content: center; flex-wrap: wrap;
+        }
+        button.action-btn {
+            display: flex; align-items: center; gap: 8px; border: none;
+            padding: 10px 18px; border-radius: 8px; cursor: pointer;
+            font-size: 14px; font-weight: 600; color: white;
+            transition: all 0.2s ease; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        button.action-btn svg { width: 18px; height: 18px; }
+        button.action-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 8px rgba(0,0,0,0.15); }
+        button.btn-add { background-color: #10b981; }
+        button.btn-archive { background-color: #64748b; }
+        button.btn-delete { background-color: #ef4444; }
+
+        /* --- ტესტის კონტეინერი --- */
+        .test-container {
+            display: flex; justify-content: space-between; gap: 50px; 
+            background-color: white; padding: 30px; border-radius: 12px;
+            width: 100%; max-width: 1150px; box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            box-sizing: border-box; margin-bottom: 30px;
+        }
+        
+        /* flex-wrap: nowrap დამატებულია, რომ ოთხივე Teil ერთ ხაზზე დარჩეს */
+        .left-panel { display: flex; gap: 20px; align-items: flex-start; flex-wrap: nowrap;}
+        
+        /* --- დაყოფილი ცხრილის დიზაინი --- */
+        .teil-container {
+            display: flex; flex-direction: column; gap: 8px; width: 150px; flex-shrink: 0;
+        }
+        .teil-header {
+            background-color: #f1f5f9; color: #1e293b; padding: 8px; 
+            text-align: center; font-weight: bold; border: 1.5px solid #cbd5e1; 
+            border-radius: 6px; font-size: 15px;
+        }
+        .teil-table {
+            border-collapse: collapse; width: 100%;
+        }
+        .teil-table td {
+            border: 1.5px solid #cbd5e1; padding: 0; vertical-align: middle; height: 32px;
+        }
+        .number-cell {
+            font-weight: bold; width: 35px; text-align: center; color: #64748b;
+        }
+        .input-cell-td {
+            width: 100%;
+        }
+        .input-wrapper {
+            display: flex; align-items: center; justify-content: space-between; 
+            padding: 0 6px; height: 100%;
+        }
+        
+        .answer-input {
+            width: 25px; border: none; background: transparent; 
+            text-transform: uppercase; font-size: 15px; font-weight: bold;
+            outline: none; color: #0f172a; text-align: center; padding: 0;
+        }
+
+        .teil-footer {
+            background-color: #f1f5f9; padding: 8px; text-align: center; 
+            font-weight: bold; border: 1.5px solid #cbd5e1; 
+            border-radius: 6px; color: #1e293b; font-size: 14px;
+        }
+
+        /* --- მარჯვენა პანელი (შედეგები) --- */
+        .right-panel { width: 320px; display: flex; flex-direction: column; gap: 20px; flex-shrink: 0; }
+        .results-section { 
+            background: #f8fafc; padding: 20px; border-radius: 10px; 
+            border: 1.5px solid #e2e8f0; display: flex; flex-direction: column; gap: 15px;
+        }
+        
+        .result-line { 
+            display: flex; align-items: center; white-space: nowrap; 
+        }
+        .label { width: 160px; font-weight: 600; color: #475569; font-size: 14px; flex-shrink: 0;}
+        .value-box { 
+            font-size: 1.3em; width: 45px; text-align: right; 
+            padding-right: 8px; font-weight: bold; color: #0f172a; flex-shrink: 0;
+            border: 1.5px solid #cbd5e1; background-color: white; border-radius: 4px; padding-top: 2px; padding-bottom: 2px;
+        }
+        
+        /* 1.5px solid transparent ზუსტად ათანაბრებს Value-box-ის საზღვრებთან */
+        .pradikat-box {
+            width: 45px; padding-right: 8px; display: flex; 
+            justify-content: flex-end; align-items: center; flex-shrink: 0;
+            border: 1.5px solid transparent;
+        }
+
+        .out-of { font-size: 1.2em; color: #94a3b8; font-weight: 600; margin-left: 8px;}
+        
+        #videoNum { 
+            width: 60px; border: 1.5px solid #cbd5e1; padding: 6px 10px; 
+            border-radius: 6px; outline: none; font-weight: bold; font-size: 14px;
+        }
+        #videoNum:focus { border-color: #3b82f6; }
+
+        /* --- SVG იკონები --- */
+        .eval-icon {
+            width: 20px; height: 20px; cursor: pointer; stroke: #cbd5e1; 
+            display: none; transition: all 0.2s; stroke-width: 3; flex-shrink: 0;
+        }
+        .eval-icon:hover { stroke: #94a3b8; transform: scale(1.1); }
+        .eval-icon.active-check { stroke: #10b981; }
+        .eval-icon.active-cross { stroke: #ef4444; }
+
+        .pradikat-icon { width: 28px; height: 28px; display: none; stroke-width: 3; }
+        .pradikat-icon.success { stroke: #10b981; display: inline-block; }
+        .pradikat-icon.error { stroke: #ef4444; display: inline-block; }
+
+        /* --- Custom Popup Modals --- */
+        #modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6); z-index: 10000;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden; transition: 0.2s;
+        }
+        #modal-overlay.active { opacity: 1; visibility: visible; }
+        #modal-box {
+            background: white; padding: 25px; border-radius: 12px; width: 320px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); text-align: center;
+            transform: translateY(-20px); transition: 0.3s;
+        }
+        #modal-overlay.active #modal-box { transform: translateY(0); }
+        #modal-title { margin: 0 0 10px; color: #1e293b; font-size: 18px; }
+        #modal-msg { margin: 0 0 20px; color: #475569; font-size: 14px; line-height: 1.5; }
+        .modal-actions { display: flex; gap: 10px; justify-content: center; }
+        .modal-btn {
+            padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer;
+            font-weight: 600; font-size: 14px; transition: 0.2s; flex: 1;
+        }
+        .modal-btn.cancel { background: #e2e8f0; color: #475569; }
+        .modal-btn.cancel:hover { background: #cbd5e1; }
+        .modal-btn.ok { background: #3b82f6; color: white; }
+        .modal-btn.ok:hover { background: #2563eb; }
+        .hidden { display: none !important; }
+
+        /* --- არქივი --- */
+        #archive-view { display: none; width: 100%; max-width: 1150px; flex-direction: column; align-items: center;}
+        .archive-header { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .archive-header h2 { margin: 0; color: #1e293b;}
+        
+        .archive-wrapper { width: 100%; margin-bottom: 40px; }
+        .archive-top-bar {
+            background: #f1f5f9; padding: 12px 20px; border-radius: 12px 12px 0 0;
+            display: flex; justify-content: space-between; align-items: center;
+            border: 1.5px solid #cbd5e1; border-bottom: none;
+        }
+        .archive-top-bar span { font-weight: 600; color: #334155; display: flex; gap: 15px;}
+        .archive-top-bar .date-svg { display: flex; align-items: center; gap: 6px; color: #64748b;}
+        
+        .archive-wrapper .test-container { border-top-left-radius: 0; border-top-right-radius: 0; margin-bottom: 0; box-shadow: 0 5px 15px rgba(0,0,0,0.05);}
+        
+        .archived-input { cursor: default; }
+        .archived-icon { cursor: default; }
+        .archived-icon:hover { transform: none; }
+
+        /* Toast Notifications */
+        .toast-notification {
+            position: fixed; bottom: 20px; right: 20px; background: #1e293b; color: white;
+            padding: 12px 20px; border-radius: 8px; font-size: 14px; font-weight: 500;
+            z-index: 99999; opacity: 0; transform: translateX(100%);
+            transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex; align-items: center; gap: 8px; pointer-events: none;
+        }
+        .toast-notification.show { opacity: 1; transform: translateX(0); }
+        .toast-notification.success { background: #10b981; }
+
+        /* Loader */
+        #loader { display: none; margin: 20px auto; width: 40px; height: 40px; border: 4px solid #e2e8f0; border-top: 4px solid #3b82f6; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="modal-overlay">
+        <div id="modal-box">
+            <h3 id="modal-title"></h3>
+            <p id="modal-msg"></p>
+            <div class="modal-actions">
+                <button id="modal-cancel" class="modal-btn cancel hidden">გაუქმება</button>
+                <button id="modal-ok" class="modal-btn ok">დასტური</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="action-btn btn-add" onclick="saveToArchive()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            შენახვა და ახლის დაწყება
+        </button>
+        <button class="action-btn btn-archive" id="toggle-archive-btn" onclick="toggleView()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"></path><polyline points="1 3 23 3 23 8 1 8 1 3"></polyline><line x1="10" y1="12" x2="14" y2="12"></line></svg>
+            არქივი
+        </button>
+    </div>
+    
+    <div id="loader"></div>
+
+    <div id="main-view">
+        <div class="test-container" id="main-container">
+            <div class="left-panel" id="main-tables">
+                </div>
+
+            <div class="right-panel">
+                <div class="results-section">
+                    <div class="result-line">
+                        <span class="label">Video: Modul hören N:</span>
+                        <input type="text" id="videoNum" placeholder="N">
+                    </div>
+                </div>
+                <div class="results-section">
+                    <div class="result-line">
+                        <span class="label">Ergebnis:</span>
+                        <span class="value-box" id="totalCorrectValue">0</span>
+                        <span class="out-of">/ 30</span>
+                    </div>
+                    <div class="result-line">
+                        <span class="label">Ergebnis:</span>
+                        <span class="value-box" id="totalPercentValue">0</span>
+                        <span class="out-of">% / 100 %</span>
+                    </div>
+                    <div class="result-line">
+                        <span class="label">Prädikat:</span>
+                        <span class="pradikat-box">
+                            <svg id="pradikatCheck" class="pradikat-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            <svg id="pradikatCross" class="pradikat-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="archive-view">
+        <div class="archive-header">
+            <h2>შენახული ტესტები</h2>
+        </div>
+        <div id="archive-list" style="width: 100%;"></div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getDatabase, ref, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA8ucJtcxdoHaAVkz-d6NIib3wq1DMEplY",
+            authDomain: "exam-733f1.firebaseapp.com",
+            projectId: "exam-733f1",
+            storageBucket: "exam-733f1.firebasestorage.app",
+            messagingSenderId: "103430481482",
+            appId: "1:103430481482:web:325c5ce0a8cce03842e8b3",
+            measurementId: "G-HD97RB3BQD"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // გლობალური ცვლადები
+        window.qState = {}; 
+        for(let i=1; i<=30; i++) window.qState[i] = 0;
+        let archiveData = [];
+        let viewMode = 'live';
+
+        // Firebase Realtime ლისენერი
+        const archiveRef = ref(db, 'hoeren_archive');
+        onValue(archiveRef, (snapshot) => {
+            archiveData = [];
+            snapshot.forEach((child) => {
+                archiveData.push({ id: child.key, ...child.val() });
+            });
+            archiveData.reverse(); 
+            if(viewMode === 'archive') renderArchive();
+        });
+
+        // ---------------- დამხმარე ფუნქციები ----------------
+        window.showModal = function(type, title, msg, callback = null) {
+            const overlay = document.getElementById('modal-overlay');
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-msg').innerText = msg;
+            const btnCancel = document.getElementById('modal-cancel');
+            const btnOk = document.getElementById('modal-ok');
+
+            btnCancel.onclick = null; btnOk.onclick = null;
+
+            if(type === 'alert') {
+                btnCancel.classList.add('hidden');
+                btnOk.onclick = () => { overlay.classList.remove('active'); if(callback) callback(true); };
+            } else if(type === 'confirm') {
+                btnCancel.classList.remove('hidden');
+                btnCancel.onclick = () => { overlay.classList.remove('active'); if(callback) callback(false); };
+                btnOk.onclick = () => { overlay.classList.remove('active'); if(callback) callback(true); };
+            }
+            overlay.classList.add('active');
+        }
+
+        window.showToast = function(message) {
+            const existing = document.querySelector('.toast-notification');
+            if (existing) existing.remove();
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification success';
+            toast.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span>${message}</span>`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        // ---------------- HTML გენერატორი ----------------
+        window.generateTable = function(teil, start, end, prefix = '') {
+            let max = (end - start) + 1;
+            let html = `
+            <div class="teil-container">
+                <div class="teil-header">Teil ${teil}</div>
+                <table class="teil-table">`;
+            
+            for (let i = start; i <= end; i++) {
+                html += `
+                <tr>
+                    <td class="number-cell">${i}.</td>
+                    <td class="input-cell-td">
+                        <div class="input-wrapper">
+                            <input type="text" class="answer-input ${prefix ? 'archived-input' : ''}" id="${prefix}ans${i}" oninput="handleInput('${prefix}', ${i})" ${prefix ? 'readonly' : ''} maxlength="1">
+                            
+                            <svg id="${prefix}check_${i}" class="eval-icon ${prefix ? 'archived-icon' : ''}" onclick="${prefix ? '' : `setMark(${i}, 1)`}" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            
+                            <svg id="${prefix}cross_${i}" class="eval-icon ${prefix ? 'archived-icon' : ''}" onclick="${prefix ? '' : `setMark(${i}, -1)`}" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </div>
+                    </td>
+                </tr>`;
+            }
+            
+            html += `
+                </table>
+                <div class="teil-footer" id="${prefix}teil${teil}Total">0 / ${max}</div>
+            </div>`;
+            return html;
+        }
+
+        document.getElementById('main-tables').innerHTML = 
+            generateTable(1, 1, 10) + generateTable(2, 11, 16) + 
+            generateTable(3, 17, 22) + generateTable(4, 23, 30);
+
+        // ---------------- ლოგიკა ----------------
+        window.handleInput = function(prefix, id) {
+            if(prefix !== '') return; 
+            
+            const val = document.getElementById('ans' + id).value.trim();
+            const checkIcon = document.getElementById('check_' + id);
+            const crossIcon = document.getElementById('cross_' + id);
+
+            if (val.length > 0) {
+                checkIcon.style.display = 'block';
+                crossIcon.style.display = 'block';
+            } else {
+                checkIcon.style.display = 'none';
+                crossIcon.style.display = 'none';
+                window.qState[id] = 0;
+                checkIcon.classList.remove('active-check');
+                crossIcon.classList.remove('active-cross');
+                calculateResults();
+            }
+        }
+
+        window.setMark = function(id, val) {
+            const inputVal = document.getElementById('ans' + id).value.trim();
+            if(inputVal.length === 0) return;
+
+            window.qState[id] = val;
+            const checkIcon = document.getElementById('check_' + id);
+            const crossIcon = document.getElementById('cross_' + id);
+
+            if (val === 1) {
+                checkIcon.classList.add('active-check');
+                crossIcon.classList.remove('active-cross');
+            } else {
+                crossIcon.classList.add('active-cross');
+                checkIcon.classList.remove('active-check');
+            }
+            calculateResults();
+        }
+
+        window.calculateResults = function() {
+            let total = 0;
+            
+            let t1 = getSum(1, 10); document.getElementById('teil1Total').innerText = `${t1} / 10`; total += t1;
+            let t2 = getSum(11, 16); document.getElementById('teil2Total').innerText = `${t2} / 6`; total += t2;
+            let t3 = getSum(17, 22); document.getElementById('teil3Total').innerText = `${t3} / 6`; total += t3;
+            let t4 = getSum(23, 30); document.getElementById('teil4Total').innerText = `${t4} / 8`; total += t4;
+
+            document.getElementById('totalCorrectValue').innerText = total;
+            const percent = Math.round((total / 30) * 100);
+            document.getElementById('totalPercentValue').innerText = percent;
+
+            const checkSvg = document.getElementById('pradikatCheck');
+            const crossSvg = document.getElementById('pradikatCross');
+            
+            checkSvg.classList.remove('success');
+            crossSvg.classList.remove('error');
+
+            if (percent >= 60) {
+                checkSvg.classList.add('success');
+            } else if (percent > 0 || total > 0) {
+                crossSvg.classList.add('error');
+            }
+        }
+
+        window.getSum = function(start, end) {
+            let s = 0;
+            for(let i=start; i<=end; i++) if(window.qState[i] === 1) s++;
+            return s;
+        }
+
+        // ---------------- Firebase ----------------
+        window.saveToArchive = async function() {
+            const videoNum = document.getElementById('videoNum').value.trim();
+            if(!videoNum && getSum(1, 30) === 0) {
+                showModal('alert', "ყურადღება", "გთხოვთ შეავსოთ ვიდეოს ნომერი ან ტესტი შესანახად.");
+                return;
+            }
+
+            document.getElementById('loader').style.display = 'block';
+
+            let answers = {};
+            for(let i=1; i<=30; i++) {
+                answers[i] = {
+                    val: document.getElementById('ans' + i).value,
+                    state: window.qState[i]
+                };
+            }
+
+            const record = {
+                date: new Date().toLocaleString('de-DE', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}),
+                videoNum: videoNum,
+                answers: answers,
+                t1: getSum(1, 10), t2: getSum(11, 16), t3: getSum(17, 22), t4: getSum(23, 30),
+                total: document.getElementById('totalCorrectValue').innerText,
+                percent: document.getElementById('totalPercentValue').innerText,
+                pradikatState: document.getElementById('pradikatCheck').classList.contains('success') ? 'pass' : (document.getElementById('pradikatCross').classList.contains('error') ? 'fail' : 'none'),
+                timestamp: Date.now()
+            };
+
+            try {
+                await push(ref(db, 'hoeren_archive'), record);
+                
+                document.getElementById('videoNum').value = '';
+                for(let i=1; i<=30; i++) {
+                    document.getElementById('ans' + i).value = '';
+                    window.qState[i] = 0;
+                    handleInput('', i); 
+                }
+                calculateResults();
+                showToast("ტესტი გაიგზავნა ბაზაში!");
+            } catch(e) {
+                showModal('alert', "შეცდომა", "დაფიქსირდა შეცდომა მონაცემების შენახვისას.");
+            } finally {
+                document.getElementById('loader').style.display = 'none';
+            }
+        }
+
+        window.toggleView = function() {
+            const main = document.getElementById('main-view');
+            const arch = document.getElementById('archive-view');
+            const btn = document.getElementById('toggle-archive-btn');
+
+            if (main.style.display !== 'none') {
+                main.style.display = 'none';
+                arch.style.display = 'flex';
+                btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg> მთავარზე დაბრუნება';
+                viewMode = 'archive';
+                renderArchive();
+            } else {
+                main.style.display = 'block';
+                arch.style.display = 'none';
+                btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"></path><polyline points="1 3 23 3 23 8 1 8 1 3"></polyline><line x1="10" y1="12" x2="14" y2="12"></line></svg> არქივი';
+                viewMode = 'live';
+            }
+        }
+
+        window.renderArchive = function() {
+            const list = document.getElementById('archive-list');
+            list.innerHTML = '';
+            
+            if(archiveData.length === 0) {
+                list.innerHTML = '<div style="text-align:center; color:#94a3b8; margin-top:40px;">არქივი ცარიელია</div>';
+                return;
+            }
+
+            archiveData.forEach(rec => {
+                const prefix = 'arch_' + rec.id + '_';
+                
+                let pradikatHTML = '';
+                if(rec.pradikatState === 'pass') pradikatHTML = '<svg class="pradikat-icon success" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                else if (rec.pradikatState === 'fail') pradikatHTML = '<svg class="pradikat-icon error" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+
+                let html = `
+                <div class="archive-wrapper">
+                    <div class="archive-top-bar">
+                        <span>
+                            <div class="date-svg">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                ${rec.date}
+                            </div>
+                        </span>
+                        <button class="action-btn btn-delete" onclick="deleteRecord('${rec.id}')" style="padding: 6px 12px; font-size:13px;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                            წაშლა
+                        </button>
+                    </div>
+                    <div class="test-container">
+                        <div class="left-panel">
+                            ${generateTable(1, 1, 10, prefix)}
+                            ${generateTable(2, 11, 16, prefix)}
+                            ${generateTable(3, 17, 22, prefix)}
+                            ${generateTable(4, 23, 30, prefix)}
+                        </div>
+                        <div class="right-panel">
+                            <div class="results-section">
+                                <div class="result-line"><span class="label">Video: Modul hören N:</span><span class="value-box" style="width:60px;">${rec.videoNum || '-'}</span></div>
+                            </div>
+                            <div class="results-section">
+                                <div class="result-line"><span class="label">Ergebnis:</span><span class="value-box">${rec.total}</span><span class="out-of">/ 30</span></div>
+                                <div class="result-line"><span class="label">Ergebnis:</span><span class="value-box">${rec.percent}</span><span class="out-of">% / 100 %</span></div>
+                                <div class="result-line">
+                                    <span class="label">Prädikat:</span> 
+                                    <span class="pradikat-box">${pradikatHTML}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+                
+                list.insertAdjacentHTML('beforeend', html);
+
+                if (rec.answers) {
+                    for(let i=1; i<=30; i++) {
+                        const ans = rec.answers[i];
+                        if(ans && ans.val) {
+                            const inputElem = document.getElementById(`${prefix}ans${i}`);
+                            if(inputElem) inputElem.value = ans.val;
+                            
+                            const check = document.getElementById(`${prefix}check_${i}`);
+                            const cross = document.getElementById(`${prefix}cross_${i}`);
+                            
+                            if(check && cross) {
+                                check.style.display = 'block';
+                                cross.style.display = 'block';
+                                
+                                if(ans.state === 1) check.classList.add('active-check');
+                                else if(ans.state === -1) cross.classList.add('active-cross');
+                            }
+                        }
+                    }
+                }
+                
+                document.getElementById(`${prefix}teil1Total`).innerText = `${rec.t1} / 10`;
+                document.getElementById(`${prefix}teil2Total`).innerText = `${rec.t2} / 6`;
+                document.getElementById(`${prefix}teil3Total`).innerText = `${rec.t3} / 6`;
+                document.getElementById(`${prefix}teil4Total`).innerText = `${rec.t4} / 8`;
+            });
+        }
+
+        window.deleteRecord = function(id) {
+            showModal('confirm', "წაშლის დასტური", "ნამდვილად გსურთ მონაცემთა ბაზიდან ამ ტესტის წაშლა?", async (confirmed) => {
+                if(confirmed) {
+                    try {
+                        await remove(ref(db, 'hoeren_archive/' + id));
+                        showToast("ბაზიდან წარმატებით წაიშალა!");
+                    } catch(e) {
+                        showModal('alert', "შეცდომა", "წაშლისას დაფიქსირდა შეცდომა.");
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
