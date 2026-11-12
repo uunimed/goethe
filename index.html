@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hören Übungsblatt</title>
+    <title>Übungsblatt - Hören & Lesen</title>
     <style>
         @keyframes bgMove {
             0% { background-position: 0% 50%; }
@@ -25,10 +25,43 @@
             box-sizing: border-box;
         }
 
+        /* --- მოდულის გადამრთველი (Hören / Lesen) --- */
+        .module-selector {
+            display: flex;
+            background-color: #e2e8f0;
+            padding: 5px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            gap: 6px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+        }
+        .module-btn {
+            border: none;
+            background: transparent;
+            padding: 10px 32px;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .module-btn:hover {
+            color: #1e293b;
+        }
+        .module-btn.active {
+            background-color: white;
+            color: #0f172a;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
         /* --- მართვის ღილაკები --- */
         .controls {
             display: flex; gap: 15px; margin-bottom: 20px; width: 100%;
-            max-width: 1150px; justify-content: center; flex-wrap: wrap;
+            max-width: 1200px; justify-content: center; flex-wrap: wrap;
         }
         button.action-btn {
             display: flex; align-items: center; gap: 8px; border: none;
@@ -43,79 +76,99 @@
         button.btn-delete { background-color: #ef4444; }
 
         /* --- ტესტის კონტეინერი --- */
+        #main-view {
+            width: 100%;
+            max-width: 1200px;
+        }
         .test-container {
-            display: flex; justify-content: space-between; gap: 50px; 
-            background-color: white; padding: 30px; border-radius: 12px;
-            width: 100%; max-width: 1150px; box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            display: flex; justify-content: space-between; gap: 30px; 
+            background-color: white; padding: 25px; border-radius: 12px;
+            width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.05);
             box-sizing: border-box; margin-bottom: 30px;
+            align-items: flex-start;
         }
         
-        /* flex-wrap: nowrap დამატებულია, რომ ოთხივე Teil ერთ ხაზზე დარჩეს */
-        .left-panel { display: flex; gap: 20px; align-items: flex-start; flex-wrap: nowrap;}
+        /* flex: 1 და min-width: 0 უზრუნველყოფს, რომ ყველა Teil დაეტიოს ეკრანზე */
+        .left-panel { 
+            display: flex; 
+            gap: 12px; 
+            align-items: flex-start; 
+            flex-wrap: nowrap; 
+            flex: 1; 
+            min-width: 0; 
+            width: 100%;
+        }
         
         /* --- დაყოფილი ცხრილის დიზაინი --- */
         .teil-container {
-            display: flex; flex-direction: column; gap: 8px; width: 150px; flex-shrink: 0;
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px; 
+            flex: 1 1 0; 
+            min-width: 0;
         }
         .teil-header {
-            background-color: #f1f5f9; color: #1e293b; padding: 8px; 
+            background-color: #f1f5f9; color: #1e293b; padding: 8px 4px; 
             text-align: center; font-weight: bold; border: 1.5px solid #cbd5e1; 
-            border-radius: 6px; font-size: 15px;
+            border-radius: 6px; font-size: 14px; white-space: nowrap;
         }
         .teil-table {
-            border-collapse: collapse; width: 100%;
+            border-collapse: collapse; width: 100%; table-layout: fixed;
         }
         .teil-table td {
             border: 1.5px solid #cbd5e1; padding: 0; vertical-align: middle; height: 32px;
         }
         .number-cell {
-            font-weight: bold; width: 35px; text-align: center; color: #64748b;
+            font-weight: bold; width: 30px; text-align: center; color: #64748b; font-size: 13px;
         }
         .input-cell-td {
-            width: 100%;
+            width: auto;
         }
         .input-wrapper {
             display: flex; align-items: center; justify-content: space-between; 
-            padding: 0 6px; height: 100%;
+            padding: 0 4px; height: 100%; gap: 2px;
         }
         
         .answer-input {
-            width: 25px; border: none; background: transparent; 
+            width: 22px; min-width: 18px; border: none; background: transparent; 
             text-transform: uppercase; font-size: 15px; font-weight: bold;
             outline: none; color: #0f172a; text-align: center; padding: 0;
         }
 
+        .eval-icons-group {
+            display: flex; align-items: center; gap: 2px; flex-shrink: 0;
+        }
+
         .teil-footer {
-            background-color: #f1f5f9; padding: 8px; text-align: center; 
+            background-color: #f1f5f9; padding: 8px 4px; text-align: center; 
             font-weight: bold; border: 1.5px solid #cbd5e1; 
-            border-radius: 6px; color: #1e293b; font-size: 14px;
+            border-radius: 6px; color: #1e293b; font-size: 13px; white-space: nowrap;
         }
 
         /* --- მარჯვენა პანელი (შედეგები) --- */
-        .right-panel { width: 320px; display: flex; flex-direction: column; gap: 20px; flex-shrink: 0; }
+        .right-panel { width: 300px; display: flex; flex-direction: column; gap: 20px; flex-shrink: 0; }
         .results-section { 
-            background: #f8fafc; padding: 20px; border-radius: 10px; 
+            background: #f8fafc; padding: 18px; border-radius: 10px; 
             border: 1.5px solid #e2e8f0; display: flex; flex-direction: column; gap: 15px;
         }
         
         .result-line { 
             display: flex; align-items: center; white-space: nowrap; 
         }
-        .label { width: 160px; font-weight: 600; color: #475569; font-size: 14px; flex-shrink: 0;}
+        .label { width: 155px; font-weight: 600; color: #475569; font-size: 14px; flex-shrink: 0;}
         .value-box { 
             font-size: 1.3em; width: 45px; text-align: right; 
             padding-right: 8px; font-weight: bold; color: #0f172a; flex-shrink: 0;
             border: 1.5px solid #cbd5e1; background-color: white; border-radius: 4px; padding-top: 2px; padding-bottom: 2px;
         }
         
-        /* 1.5px solid transparent ზუსტად ათანაბრებს Value-box-ის საზღვრებთან */
         .pradikat-box {
             width: 45px; padding-right: 8px; display: flex; 
             justify-content: flex-end; align-items: center; flex-shrink: 0;
             border: 1.5px solid transparent;
         }
 
-        .out-of { font-size: 1.2em; color: #94a3b8; font-weight: 600; margin-left: 8px;}
+        .out-of { font-size: 1.15em; color: #94a3b8; font-weight: 600; margin-left: 8px;}
         
         #videoNum { 
             width: 60px; border: 1.5px solid #cbd5e1; padding: 6px 10px; 
@@ -125,7 +178,7 @@
 
         /* --- SVG იკონები --- */
         .eval-icon {
-            width: 20px; height: 20px; cursor: pointer; stroke: #cbd5e1; 
+            width: 18px; height: 18px; cursor: pointer; stroke: #cbd5e1; 
             display: none; transition: all 0.2s; stroke-width: 3; flex-shrink: 0;
         }
         .eval-icon:hover { stroke: #94a3b8; transform: scale(1.1); }
@@ -135,6 +188,38 @@
         .pradikat-icon { width: 28px; height: 28px; display: none; stroke-width: 3; }
         .pradikat-icon.success { stroke: #10b981; display: inline-block; }
         .pradikat-icon.error { stroke: #ef4444; display: inline-block; }
+
+        /* --- ადაპტაცია პატარა ეკრანებისთვის --- */
+        @media (max-width: 1024px) {
+            .test-container {
+                flex-direction: column;
+                padding: 18px;
+                gap: 20px;
+            }
+            .right-panel {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .results-section {
+                flex: 1;
+                min-width: 260px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 10px; }
+            .test-container { padding: 12px; }
+            .left-panel { gap: 5px; }
+            .teil-header { font-size: 12px; padding: 6px 2px; }
+            .teil-footer { font-size: 11px; padding: 6px 2px; }
+            .number-cell { width: 20px; font-size: 11px; }
+            .teil-table td { height: 28px; }
+            .input-wrapper { padding: 0 2px; gap: 1px; }
+            .answer-input { width: 16px; min-width: 14px; font-size: 13px; }
+            .eval-icon { width: 14px; height: 14px; }
+            .module-btn { padding: 8px 20px; font-size: 14px; }
+        }
 
         /* --- Custom Popup Modals --- */
         #modal-overlay {
@@ -164,9 +249,9 @@
         .hidden { display: none !important; }
 
         /* --- არქივი --- */
-        #archive-view { display: none; width: 100%; max-width: 1150px; flex-direction: column; align-items: center;}
+        #archive-view { display: none; width: 100%; max-width: 1200px; flex-direction: column; align-items: center;}
         .archive-header { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .archive-header h2 { margin: 0; color: #1e293b;}
+        .archive-header h2 { margin: 0; color: #1e293b; font-size: 20px;}
         
         .archive-wrapper { width: 100%; margin-bottom: 40px; }
         .archive-top-bar {
@@ -212,6 +297,18 @@
         </div>
     </div>
 
+    <!-- მოდულების ასარჩევი -->
+    <div class="module-selector">
+        <button class="module-btn active" id="tab-hoeren" onclick="switchModule('hoeren')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+            Hören
+        </button>
+        <button class="module-btn" id="tab-lesen" onclick="switchModule('lesen')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+            Lesen
+        </button>
+    </div>
+
     <div class="controls">
         <button class="action-btn btn-add" onclick="saveToArchive()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -227,14 +324,13 @@
 
     <div id="main-view">
         <div class="test-container" id="main-container">
-            <div class="left-panel" id="main-tables">
-                </div>
+            <div class="left-panel" id="main-tables"></div>
 
             <div class="right-panel">
                 <div class="results-section">
                     <div class="result-line">
-                        <span class="label">Video: Modul hören N:</span>
-                        <input type="text" id="videoNum" placeholder="N">
+                        <span class="label" id="moduleInputLabel">Video: Modul hören N:</span>
+                        <input type="text" id="videoNum" placeholder="N" oninput="saveCurrentDraft()">
                     </div>
                 </div>
                 <div class="results-section">
@@ -262,7 +358,7 @@
 
     <div id="archive-view">
         <div class="archive-header">
-            <h2>შენახული ტესტები</h2>
+            <h2 id="archive-title">შენახული ტესტები (Hören)</h2>
         </div>
         <div id="archive-list" style="width: 100%;"></div>
     </div>
@@ -284,22 +380,99 @@
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
-        // გლობალური ცვლადები
-        window.qState = {}; 
-        for(let i=1; i<=30; i++) window.qState[i] = 0;
-        let archiveData = [];
+        // მოდულების კონფიგურაცია
+        const MODULES = {
+            hoeren: {
+                title: 'Hören',
+                inputLabel: 'Video: Modul hören N:',
+                dbPath: 'hoeren_archive',
+                teile: [
+                    { teil: 1, start: 1, end: 10 },
+                    { teil: 2, start: 11, end: 16 },
+                    { teil: 3, start: 17, end: 22 },
+                    { teil: 4, start: 23, end: 30 }
+                ]
+            },
+            lesen: {
+                title: 'Lesen',
+                inputLabel: 'Test: Modul lesen N:',
+                dbPath: 'lesen_archive',
+                teile: [
+                    { teil: 1, start: 1, end: 9 },
+                    { teil: 2, start: 10, end: 15 },
+                    { teil: 3, start: 16, end: 21 },
+                    { teil: 4, start: 22, end: 27 },
+                    { teil: 5, start: 28, end: 30 }
+                ]
+            }
+        };
+
+        let currentModule = 'hoeren';
         let viewMode = 'live';
 
-        // Firebase Realtime ლისენერი
-        const archiveRef = ref(db, 'hoeren_archive');
-        onValue(archiveRef, (snapshot) => {
-            archiveData = [];
+        // თითოეული მოდულის მიმდინარე მდგომარეობა (რომ გადართვისას არ წაიშალოს)
+        const drafts = {
+            hoeren: { videoNum: '', answers: {}, qState: {} },
+            lesen: { videoNum: '', answers: {}, qState: {} }
+        };
+        for(let i=1; i<=30; i++) {
+            drafts.hoeren.qState[i] = 0;
+            drafts.hoeren.answers[i] = '';
+            drafts.lesen.qState[i] = 0;
+            drafts.lesen.answers[i] = '';
+        }
+
+        const archiveData = {
+            hoeren: [],
+            lesen: []
+        };
+
+        // Firebase Realtime ლისენერები ორივე მოდულისთვის
+        onValue(ref(db, 'hoeren_archive'), (snapshot) => {
+            archiveData.hoeren = [];
             snapshot.forEach((child) => {
-                archiveData.push({ id: child.key, ...child.val() });
+                archiveData.hoeren.push({ id: child.key, ...child.val() });
             });
-            archiveData.reverse(); 
-            if(viewMode === 'archive') renderArchive();
+            archiveData.hoeren.reverse();
+            if(viewMode === 'archive' && currentModule === 'hoeren') renderArchive();
         });
+
+        onValue(ref(db, 'lesen_archive'), (snapshot) => {
+            archiveData.lesen = [];
+            snapshot.forEach((child) => {
+                archiveData.lesen.push({ id: child.key, ...child.val() });
+            });
+            archiveData.lesen.reverse();
+            if(viewMode === 'archive' && currentModule === 'lesen') renderArchive();
+        });
+
+        // ---------------- მოდულის გადართვა ----------------
+        window.switchModule = function(mod) {
+            if (currentModule === mod) return;
+            saveCurrentDraft();
+            currentModule = mod;
+
+            document.getElementById('tab-hoeren').classList.toggle('active', mod === 'hoeren');
+            document.getElementById('tab-lesen').classList.toggle('active', mod === 'lesen');
+
+            document.getElementById('moduleInputLabel').innerText = MODULES[mod].inputLabel;
+            document.getElementById('archive-title').innerText = `შენახული ტესტები (${MODULES[mod].title})`;
+
+            renderLiveTables();
+            if (viewMode === 'archive') {
+                renderArchive();
+            }
+        };
+
+        window.saveCurrentDraft = function() {
+            const d = drafts[currentModule];
+            const vInput = document.getElementById('videoNum');
+            if (vInput) d.videoNum = vInput.value;
+            for (let i = 1; i <= 30; i++) {
+                const el = document.getElementById('ans' + i);
+                if (el) d.answers[i] = el.value;
+            }
+        };
 
         // ---------------- დამხმარე ფუნქციები ----------------
         window.showModal = function(type, title, msg, callback = null) {
@@ -320,7 +493,7 @@
                 btnOk.onclick = () => { overlay.classList.remove('active'); if(callback) callback(true); };
             }
             overlay.classList.add('active');
-        }
+        };
 
         window.showToast = function(message) {
             const existing = document.querySelector('.toast-notification');
@@ -331,7 +504,7 @@
             document.body.appendChild(toast);
             setTimeout(() => toast.classList.add('show'), 10);
             setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
-        }
+        };
 
         // ---------------- HTML გენერატორი ----------------
         window.generateTable = function(teil, start, end, prefix = '') {
@@ -348,15 +521,15 @@
                     <td class="input-cell-td">
                         <div class="input-wrapper">
                             <input type="text" class="answer-input ${prefix ? 'archived-input' : ''}" id="${prefix}ans${i}" oninput="handleInput('${prefix}', ${i})" ${prefix ? 'readonly' : ''} maxlength="1">
-                            
-                            <svg id="${prefix}check_${i}" class="eval-icon ${prefix ? 'archived-icon' : ''}" onclick="${prefix ? '' : `setMark(${i}, 1)`}" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            
-                            <svg id="${prefix}cross_${i}" class="eval-icon ${prefix ? 'archived-icon' : ''}" onclick="${prefix ? '' : `setMark(${i}, -1)`}" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                            </svg>
+                            <div class="eval-icons-group">
+                                <svg id="${prefix}check_${i}" class="eval-icon ${prefix ? 'archived-icon' : ''}" onclick="${prefix ? '' : `setMark(${i}, 1)`}" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                <svg id="${prefix}cross_${i}" class="eval-icon ${prefix ? 'archived-icon' : ''}" onclick="${prefix ? '' : `setMark(${i}, -1)`}" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </div>
                         </div>
                     </td>
                 </tr>`;
@@ -367,17 +540,42 @@
                 <div class="teil-footer" id="${prefix}teil${teil}Total">0 / ${max}</div>
             </div>`;
             return html;
-        }
+        };
 
-        document.getElementById('main-tables').innerHTML = 
-            generateTable(1, 1, 10) + generateTable(2, 11, 16) + 
-            generateTable(3, 17, 22) + generateTable(4, 23, 30);
+        window.renderLiveTables = function() {
+            const config = MODULES[currentModule];
+            const d = drafts[currentModule];
+
+            document.getElementById('main-tables').innerHTML = config.teile
+                .map(t => generateTable(t.teil, t.start, t.end))
+                .join('');
+
+            document.getElementById('videoNum').value = d.videoNum;
+
+            for (let i = 1; i <= 30; i++) {
+                const inputEl = document.getElementById('ans' + i);
+                const checkIcon = document.getElementById('check_' + i);
+                const crossIcon = document.getElementById('cross_' + i);
+
+                inputEl.value = d.answers[i] || '';
+                if (inputEl.value.trim().length > 0) {
+                    checkIcon.style.display = 'block';
+                    crossIcon.style.display = 'block';
+                    if (d.qState[i] === 1) checkIcon.classList.add('active-check');
+                    else if (d.qState[i] === -1) crossIcon.classList.add('active-cross');
+                }
+            }
+            calculateResults();
+        };
 
         // ---------------- ლოგიკა ----------------
         window.handleInput = function(prefix, id) {
             if(prefix !== '') return; 
             
+            const d = drafts[currentModule];
             const val = document.getElementById('ans' + id).value.trim();
+            d.answers[id] = val;
+
             const checkIcon = document.getElementById('check_' + id);
             const crossIcon = document.getElementById('cross_' + id);
 
@@ -387,18 +585,19 @@
             } else {
                 checkIcon.style.display = 'none';
                 crossIcon.style.display = 'none';
-                window.qState[id] = 0;
+                d.qState[id] = 0;
                 checkIcon.classList.remove('active-check');
                 crossIcon.classList.remove('active-cross');
                 calculateResults();
             }
-        }
+        };
 
         window.setMark = function(id, val) {
             const inputVal = document.getElementById('ans' + id).value.trim();
             if(inputVal.length === 0) return;
 
-            window.qState[id] = val;
+            const d = drafts[currentModule];
+            d.qState[id] = val;
             const checkIcon = document.getElementById('check_' + id);
             const crossIcon = document.getElementById('cross_' + id);
 
@@ -410,15 +609,19 @@
                 checkIcon.classList.remove('active-check');
             }
             calculateResults();
-        }
+        };
 
         window.calculateResults = function() {
+            const config = MODULES[currentModule];
             let total = 0;
-            
-            let t1 = getSum(1, 10); document.getElementById('teil1Total').innerText = `${t1} / 10`; total += t1;
-            let t2 = getSum(11, 16); document.getElementById('teil2Total').innerText = `${t2} / 6`; total += t2;
-            let t3 = getSum(17, 22); document.getElementById('teil3Total').innerText = `${t3} / 6`; total += t3;
-            let t4 = getSum(23, 30); document.getElementById('teil4Total').innerText = `${t4} / 8`; total += t4;
+
+            config.teile.forEach(t => {
+                let sum = getSum(t.start, t.end);
+                let max = (t.end - t.start) + 1;
+                const footerEl = document.getElementById(`teil${t.teil}Total`);
+                if (footerEl) footerEl.innerText = `${sum} / ${max}`;
+                total += sum;
+            });
 
             document.getElementById('totalCorrectValue').innerText = total;
             const percent = Math.round((total / 30) * 100);
@@ -430,24 +633,34 @@
             checkSvg.classList.remove('success');
             crossSvg.classList.remove('error');
 
+            const hasAnyMark = Object.values(drafts[currentModule].qState).some(v => v !== 0);
+
             if (percent >= 60) {
                 checkSvg.classList.add('success');
-            } else if (percent > 0 || total > 0) {
+            } else if (percent > 0 || total > 0 || hasAnyMark) {
                 crossSvg.classList.add('error');
             }
-        }
+        };
 
         window.getSum = function(start, end) {
+            const qState = drafts[currentModule].qState;
             let s = 0;
-            for(let i=start; i<=end; i++) if(window.qState[i] === 1) s++;
+            for(let i=start; i<=end; i++) if(qState[i] === 1) s++;
             return s;
-        }
+        };
+
+        // საწყისი ჩატვირთვა
+        renderLiveTables();
 
         // ---------------- Firebase ----------------
         window.saveToArchive = async function() {
+            const config = MODULES[currentModule];
+            const d = drafts[currentModule];
             const videoNum = document.getElementById('videoNum').value.trim();
-            if(!videoNum && getSum(1, 30) === 0) {
-                showModal('alert', "ყურადღება", "გთხოვთ შეავსოთ ვიდეოს ნომერი ან ტესტი შესანახად.");
+            const hasAnyAnswer = Object.values(d.answers).some(v => v.trim() !== '');
+
+            if(!videoNum && getSum(1, 30) === 0 && !hasAnyAnswer) {
+                showModal('alert', "ყურადღება", "გთხოვთ შეავსოთ ნომერი ან ტესტი შესანახად.");
                 return;
             }
 
@@ -457,38 +670,41 @@
             for(let i=1; i<=30; i++) {
                 answers[i] = {
                     val: document.getElementById('ans' + i).value,
-                    state: window.qState[i]
+                    state: d.qState[i]
                 };
             }
 
             const record = {
+                module: currentModule,
                 date: new Date().toLocaleString('de-DE', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}),
                 videoNum: videoNum,
                 answers: answers,
-                t1: getSum(1, 10), t2: getSum(11, 16), t3: getSum(17, 22), t4: getSum(23, 30),
                 total: document.getElementById('totalCorrectValue').innerText,
                 percent: document.getElementById('totalPercentValue').innerText,
                 pradikatState: document.getElementById('pradikatCheck').classList.contains('success') ? 'pass' : (document.getElementById('pradikatCross').classList.contains('error') ? 'fail' : 'none'),
                 timestamp: Date.now()
             };
 
+            config.teile.forEach(t => {
+                record[`t${t.teil}`] = getSum(t.start, t.end);
+            });
+
             try {
-                await push(ref(db, 'hoeren_archive'), record);
+                await push(ref(db, config.dbPath), record);
                 
-                document.getElementById('videoNum').value = '';
+                d.videoNum = '';
                 for(let i=1; i<=30; i++) {
-                    document.getElementById('ans' + i).value = '';
-                    window.qState[i] = 0;
-                    handleInput('', i); 
+                    d.answers[i] = '';
+                    d.qState[i] = 0;
                 }
-                calculateResults();
-                showToast("ტესტი გაიგზავნა ბაზაში!");
+                renderLiveTables();
+                showToast(`ტესტი (${config.title}) გაიგზავნა ბაზაში!`);
             } catch(e) {
                 showModal('alert', "შეცდომა", "დაფიქსირდა შეცდომა მონაცემების შენახვისას.");
             } finally {
                 document.getElementById('loader').style.display = 'none';
             }
-        }
+        };
 
         window.toggleView = function() {
             const main = document.getElementById('main-view');
@@ -496,6 +712,7 @@
             const btn = document.getElementById('toggle-archive-btn');
 
             if (main.style.display !== 'none') {
+                saveCurrentDraft();
                 main.style.display = 'none';
                 arch.style.display = 'flex';
                 btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg> მთავარზე დაბრუნება';
@@ -507,23 +724,29 @@
                 btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"></path><polyline points="1 3 23 3 23 8 1 8 1 3"></polyline><line x1="10" y1="12" x2="14" y2="12"></line></svg> არქივი';
                 viewMode = 'live';
             }
-        }
+        };
 
         window.renderArchive = function() {
             const list = document.getElementById('archive-list');
+            const config = MODULES[currentModule];
+            const data = archiveData[currentModule];
             list.innerHTML = '';
             
-            if(archiveData.length === 0) {
-                list.innerHTML = '<div style="text-align:center; color:#94a3b8; margin-top:40px;">არქივი ცარიელია</div>';
+            if(data.length === 0) {
+                list.innerHTML = `<div style="text-align:center; color:#94a3b8; margin-top:40px;">${config.title}-ის არქივი ცარიელია</div>`;
                 return;
             }
 
-            archiveData.forEach(rec => {
+            data.forEach(rec => {
                 const prefix = 'arch_' + rec.id + '_';
                 
                 let pradikatHTML = '';
                 if(rec.pradikatState === 'pass') pradikatHTML = '<svg class="pradikat-icon success" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
                 else if (rec.pradikatState === 'fail') pradikatHTML = '<svg class="pradikat-icon error" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+
+                const tablesHTML = config.teile
+                    .map(t => generateTable(t.teil, t.start, t.end, prefix))
+                    .join('');
 
                 let html = `
                 <div class="archive-wrapper">
@@ -541,14 +764,11 @@
                     </div>
                     <div class="test-container">
                         <div class="left-panel">
-                            ${generateTable(1, 1, 10, prefix)}
-                            ${generateTable(2, 11, 16, prefix)}
-                            ${generateTable(3, 17, 22, prefix)}
-                            ${generateTable(4, 23, 30, prefix)}
+                            ${tablesHTML}
                         </div>
                         <div class="right-panel">
                             <div class="results-section">
-                                <div class="result-line"><span class="label">Video: Modul hören N:</span><span class="value-box" style="width:60px;">${rec.videoNum || '-'}</span></div>
+                                <div class="result-line"><span class="label">${config.inputLabel}</span><span class="value-box" style="width:60px;">${rec.videoNum || '-'}</span></div>
                             </div>
                             <div class="results-section">
                                 <div class="result-line"><span class="label">Ergebnis:</span><span class="value-box">${rec.total}</span><span class="out-of">/ 30</span></div>
@@ -585,25 +805,28 @@
                     }
                 }
                 
-                document.getElementById(`${prefix}teil1Total`).innerText = `${rec.t1} / 10`;
-                document.getElementById(`${prefix}teil2Total`).innerText = `${rec.t2} / 6`;
-                document.getElementById(`${prefix}teil3Total`).innerText = `${rec.t3} / 6`;
-                document.getElementById(`${prefix}teil4Total`).innerText = `${rec.t4} / 8`;
+                config.teile.forEach(t => {
+                    const max = (t.end - t.start) + 1;
+                    const val = rec[`t${t.teil}`] !== undefined ? rec[`t${t.teil}`] : 0;
+                    const footerEl = document.getElementById(`${prefix}teil${t.teil}Total`);
+                    if (footerEl) footerEl.innerText = `${val} / ${max}`;
+                });
             });
-        }
+        };
 
         window.deleteRecord = function(id) {
+            const config = MODULES[currentModule];
             showModal('confirm', "წაშლის დასტური", "ნამდვილად გსურთ მონაცემთა ბაზიდან ამ ტესტის წაშლა?", async (confirmed) => {
                 if(confirmed) {
                     try {
-                        await remove(ref(db, 'hoeren_archive/' + id));
+                        await remove(ref(db, `${config.dbPath}/${id}`));
                         showToast("ბაზიდან წარმატებით წაიშალა!");
                     } catch(e) {
                         showModal('alert', "შეცდომა", "წაშლისას დაფიქსირდა შეცდომა.");
                     }
                 }
             });
-        }
+        };
     </script>
 </body>
 </html>
